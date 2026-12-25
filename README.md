@@ -9,9 +9,9 @@ Arkadaşlarının hiçbir şey kurması gerekmez.
    - macOS: `brew install cloudflared`
 
 ## Oynama
-- **Windows (exe):** `King.exe` oyunu kendi penceresinde açar; sunucu kapalıysa onu da başlatır. `King-Sunucu.exe` yalnız sunucuyu açar.
-  Exe'ler depoda yoktur: `exe/derle.bat` ile üretilir ve bu klasörde durmalıdır (Node.js yine gerekir).
-  Oyun penceresini kapatmak sunucuyu kapatmaz; sunucu, King Sunucu penceresi kapanınca durur.
+- **Windows, internetteki oyun:** `King.exe` Render'daki oyunu (https://king-2dxt.onrender.com) kendi penceresinde açar. Tek başına çalışır, Node.js gerekmez.
+- **Windows, kendi bilgisayarında sunucu:** `King-Sunucu.exe` sunucuyu açar; oyuna penceredeki adresten girilir. Oyun klasöründe durmalıdır, Node.js gerekir. Pencere kapanınca sunucu durur.
+- Exe'ler depoda yoktur, `exe/derle.bat` ile üretilir.
 - **Windows:** `baslat.bat` dosyasına çift tıkla.
 - **macOS / Linux:** bu klasörde `node server.js` çalıştır.
 
