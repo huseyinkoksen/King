@@ -9,6 +9,9 @@ Arkadaşlarının hiçbir şey kurması gerekmez.
    - macOS: `brew install cloudflared`
 
 ## Oynama
+- **Windows (exe):** `King.exe` oyunu kendi penceresinde açar; sunucu kapalıysa onu da başlatır. `King-Sunucu.exe` yalnız sunucuyu açar.
+  Exe'ler depoda yoktur: `exe/derle.bat` ile üretilir ve bu klasörde durmalıdır (Node.js yine gerekir).
+  Oyun penceresini kapatmak sunucuyu kapatmaz; sunucu, King Sunucu penceresi kapanınca durur.
 - **Windows:** `baslat.bat` dosyasına çift tıkla.
 - **macOS / Linux:** bu klasörde `node server.js` çalıştır.
 
@@ -34,4 +37,7 @@ Koptuysan aynı bağlantıyı açıp aynı isimle tekrar katıl (birkaç saniye 
 Uyuma, yeniden başlama ve yeni sürümde kayıtlı oyunlar silinir.
 
 ## Tek başına deneme
-Oyun adresini dört ayrı sekmede açıp dört farklı isimle katıl, her sekmede bir sandalyeye otur.
+Masa kurup bir sandalyeye otur, üstteki **Test: bot ekle** düğmesine bas. Kalan boş sandalyelere bot oturur ve oyun başlar.
+Oyun sırasında biri çıkarsa aynı düğmeyle yerine bot konabilir.
+
+Botsuz denemek için: oyun adresini dört ayrı sekmede açıp dört farklı isimle katıl, her sekmede bir sandalyeye otur.

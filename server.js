@@ -16,7 +16,7 @@ for (const r of Object.values(rooms)) {
 const ONLINE = 8000;      // bu süre ses çıkmazsa "koptu" görünür
 const HOLD = 10e3;        // değişiklik yoksa durum isteği bu kadar bekletilir
 const ABANDONED = 90e3;   // bu süre dönmeyenin sandalyesine başkası oturabilir
-const away = p => Date.now() - p.seen;
+const away = p => p.bot ? 0 : Date.now() - p.seen; // bot hep masadadır
 const people = r => [...r.players.filter(Boolean), ...r.guests];
 function save() {
   for (const [code, r] of Object.entries(rooms))
@@ -188,6 +188,53 @@ function sit(r, me, seat) {
   if (r.phase === 'lobby' && r.players.every(Boolean)) newGame(r);
 }
 
+/* Test botları: boş sandalyelere oturur, herkesle aynı kurallarla oynar */
+function addBots(r, me) {
+  if (!r.players.includes(me)) throw 'Önce bir sandalyeye otur.';
+  if (r.players.every(Boolean)) throw 'Boş sandalye yok.';
+  for (let i = 0, n = 1; i < 4; i++) {
+    if (r.players[i]) continue;
+    while (people(r).some(p => p.name === 'Bot ' + n)) n++;
+    r.players[i] = { name:'Bot ' + n, token:crypto.randomUUID(), seen:Date.now(), bot:true };
+  }
+  if (r.phase === 'lobby') newGame(r);
+}
+
+function botChoose(r, seat) {
+  const count = s => r.hands[seat].filter(c => c[0] === s).length;
+  const trump = Object.keys(SUITS).reduce((a, b) => count(b) > count(a) ? b : a);
+  const { ceza, koz } = r.rights[seat];
+  if (koz && (!ceza || count(trump) >= 5)) return choose(r, seat, 'koz', trump);
+  const open = Object.keys(NAMES).filter(g => g !== 'koz' && (r.used[g] || 0) < 2);
+  choose(r, seat, open[crypto.randomInt(open.length)]);
+}
+
+function botCard(r, seat) {
+  const list = legal(r, seat).sort((a, b) => val(a) - val(b)), low = list[0], high = list.at(-1);
+  if (r.contract === 'koz') return r.trick.length ? low : high;
+  if (!r.trick.length) return low;
+  const led = r.trick[0].c[0];
+  if (list[0][0] !== led) return high; // renk yok: en büyüğünden kurtul
+  const best = top(r.trick.map(t => t.c).filter(c => c[0] === led));
+  return list.filter(c => val(c) < best).at(-1) || low; // eli almadan atılabilecek en büyük kart
+}
+
+const botTimers = new Map();
+function botTurn(r) { // sıra bottaysa, istemcideki animasyonlar bitecek kadar bekleyip oynar
+  clearTimeout(botTimers.get(r.code));
+  botTimers.delete(r.code);
+  if (!['choose', 'play'].includes(r.phase) || !r.players[r.turn]?.bot) return;
+  const delay = r.phase === 'choose' ? 5000 : r.tricks && !r.trick.length ? 2400 : 1000;
+  botTimers.set(r.code, setTimeout(() => {
+    if (rooms[r.code] !== r) return;
+    if (r.phase === 'choose') botChoose(r, r.turn);
+    else play(r, r.turn, botCard(r, r.turn));
+    changed(r);
+  }, delay));
+}
+
+function changed(r) { r.v = (r.v || 0) + 1; save(); notify(r.code); botTurn(r); }
+
 function leave(r, me) {
   r.players = r.players.map(p => p === me ? null : p);
   r.guests = r.guests.filter(p => p !== me);
@@ -217,6 +264,7 @@ function api(body) {
   me.seen = r.seen = Date.now();
   if (action === 'sit') sit(r, me, body.seat);
   else if (action === 'leave') leave(r, me);
+  else if (action === 'bots') addBots(r, me);
   const seat = r.players.indexOf(me);
   if (action === 'choose') choose(r, seat, body.game, body.trump);
   else if (action === 'play') play(r, seat, body.card);
@@ -224,7 +272,7 @@ function api(body) {
     if (!r.players.every(Boolean)) throw 'Önce boş sandalye dolmalı.';
     newGame(r);
   }
-  if (['sit', 'leave', 'choose', 'play', 'again'].includes(action)) { r.v++; save(); notify(r.code); }
+  if (['sit', 'leave', 'bots', 'choose', 'play', 'again'].includes(action)) changed(r);
   return view(r, seat);
 }
 
@@ -243,6 +291,9 @@ function check(w) {
 function notify(code) { for (const w of [...waiting]) if (w.code === code) check(w); }
 setInterval(() => { for (const w of [...waiting]) check(w); }, 1000); // kopan oyuncular zamanla belli olur
 
+for (const r of Object.values(rooms)) botTurn(r); // sunucu yeniden açılınca botlar kaldığı yerden sürdürür
+
+let publicUrl = ''; // tünel adresi: localhost'ta açan kişi de doğru daveti kopyalasın
 http.createServer((req, res) => {
   const send = (status, type, data) => {
     res.writeHead(status, { 'Content-Type':type + '; charset=utf-8', 'Cache-Control':'no-store' });
@@ -261,6 +312,8 @@ http.createServer((req, res) => {
         res.on('close', () => waiting.delete(w));
       } catch (e) { reply(400, message(e)); }
     });
+  } else if (req.url === '/adres') {
+    send(200, 'text/plain', publicUrl);
   } else if (req.url.split('?')[0] === '/') {
     send(200, 'text/html', fs.readFileSync(path.join(__dirname, 'index.html')));
   } else if (/^\/desteler\/([a-z]+\/)?[A-Za-z0-9]+\.webp$/.test(req.url)) {
@@ -285,12 +338,13 @@ function tunnel() {
     const url = log.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/);
     if (url) {
       found = true;
+      publicUrl = url[0];
       console.log('\n  Oyun adresi: ' + url[0] + '\n\n  Bu adresi sen de aç, arkadaşlarına da gönder. Bu pencereyi kapatma.\n');
     }
   };
   child.stdout.on('data', read);
   child.stderr.on('data', read);
   child.on('error', () => console.log('cloudflared bulunamadı. Kurmak için: winget install --id Cloudflare.cloudflared'));
-  child.on('exit', () => console.log('Tünel kapandı.\n' + log.slice(-800)));
+  child.on('exit', () => { publicUrl = ''; console.log('Tünel kapandı.\n' + log.slice(-800)); });
   process.on('exit', () => child.kill());
 }

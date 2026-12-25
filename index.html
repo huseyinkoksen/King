@@ -220,6 +220,7 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
     <header><div id="info"></div><nav>
       <button id="scorebtn" onclick="scores.classList.add('open')">Puanlar</button>
       <button id="lastbtn" onclick="lastdlg.showModal()">Son el</button>
+      <button id="bots" onclick="act({action:'bots'})" title="Boş sandalyelere bot oturtur" hidden>Test: bot ekle</button>
       <button id="invite">Davet et</button>
       <button onclick="prefs.showModal()">Görünüm</button>
       <button id="leave">Çık</button>
@@ -623,6 +624,7 @@ async function render(s) {
   else if (old?.hand?.length) set('hand', handView({ ...s, hand:old.hand.filter(c => !s.last.cards.some(t => t.c === c)), legal:[] }));
   $('hand').classList.toggle('mine', mine && s.phase === 'play');
   $('lastbtn').hidden = !started;
+  $('bots').hidden = s.seat < 0 || s.names.every(Boolean);
   set('lastbody', lastView(s, names));
   set('sheet', scoreView(s, names));
   if (s.phase === 'play') set('panel', panelView(s, names));
@@ -643,7 +645,15 @@ async function render(s) {
   autoplay(s);
 }
 
-$('invite').onclick = () => navigator.clipboard.writeText(location.href).then(() => toast('Davet bağlantısı kopyalandı.'), () => toast(location.href));
+$('invite').onclick = async () => {
+  let link = location.href;
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) { // arkadaşlar localhost'a giremez, internet adresi gerekir
+    const url = await fetch('/adres').then(r => r.text()).catch(() => '');
+    if (!url) return toast('İnternet adresi henüz hazır değil. Sunucu penceresine bak.');
+    link = url + '/' + location.search;
+  }
+  navigator.clipboard.writeText(link).then(() => toast('Davet bağlantısı kopyalandı.'), () => toast(link));
+};
 $('leave').onclick = async () => {
   if (state?.seat >= 0 && ['choose', 'play'].includes(state.phase) && !confirm('Oyun sürüyor. Çıkarsan sandalyen boşalır ve başkası oturabilir. Çıkılsın mı?')) return;
   const mine = session;

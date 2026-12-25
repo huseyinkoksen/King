@@ -9,7 +9,7 @@ Dört arkadaşın farklı ağlardan, tarayıcıyla, ücretsiz olarak King oynama
 - Sayfa yenilenirse veya bağlantı koparsa yerine geri dönme.
 - Telefon ve bilgisayar tarayıcısı.
 
-Kapsam dışı (v1): bot, sohbet, kalıcı skor, herkese açık lobi.
+Kapsam dışı (v1): bot (yalnız test için sonradan eklendi), sohbet, kalıcı skor, herkese açık lobi.
 
 ## Akış
 1. Kurucu oda açar, kodu ve bağlantıyı paylaşır.
