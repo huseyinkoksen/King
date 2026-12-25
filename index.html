@@ -35,15 +35,13 @@ p{margin:0}
 .or{text-align:center;color:var(--soft)}
 
 /* Oyun yerleşimi */
-#game{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100dvh}
-#play{background:radial-gradient(ellipse at 50% 38%,#ffe9b81f,#0000 62%);display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 14px}
+#play{background:radial-gradient(ellipse at 50% 38%,#ffe9b81f,#0000 62%);display:flex;flex-direction:column;height:100dvh;padding:10px 14px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
 #info{font-size:1.25rem;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:7px}
 #info small{font-size:.9rem;font-weight:400;color:var(--soft)}
 #info svg{width:20px;height:20px;display:inline-block;vertical-align:-2px}
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{padding:7px 11px;font-size:.9rem}
-#scorebtn{display:none}
 
 /* Masa */
 .stage{position:relative;flex:1;min-height:300px;max-width:980px;width:100%;margin:10px auto;display:grid;grid-template:"a top b" auto "left mid right" minmax(0,1fr) "c me d" auto/auto minmax(0,1fr) auto;align-items:center;justify-items:center}
@@ -83,14 +81,17 @@ nav button{padding:7px 11px;font-size:.9rem}
 button.seat.empty:hover,button.seat.empty:hover .plus{border-color:var(--gold)}
 button.seat.empty small{color:var(--gold);font-weight:600}
 
-/* Bu oyunda alınan cezalar */
-.tag{position:absolute;display:flex;flex-wrap:wrap;gap:3px;width:max-content;max-width:150px;padding:4px;border-radius:8px;background:#191623d9;font-size:.85rem;font-weight:800;line-height:1}
-.tag:empty{display:none}
-.tag span{display:flex;align-items:center;gap:2px;padding:3px 4px;border-radius:4px;background:#fff;color:#1b1a22}
-.tag .H,.tag .D{color:var(--red)}
-.tag svg{width:.8em;height:.8em}
-#t0,#t2{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}
-#t1,#t3{top:calc(100% + 6px);left:50%;transform:translateX(-50%);justify-content:center}
+/* Çıkan ceza kartları: her kartın yeri sabit, çıkınca aydınlanır */
+#out{height:40px;margin-top:6px}
+.out{display:flex;align-items:center;gap:4px}
+.out small{margin-right:6px;color:var(--soft);white-space:nowrap}
+.out span{flex:0 1 29px;height:40px;display:grid;place-content:center;justify-items:center;gap:3px;border-radius:5px;background:#fff;color:#1b1a22;font-size:.95rem;font-weight:800;line-height:1;letter-spacing:-.04em}
+.out .H,.out .D{color:var(--red)}
+.out svg{width:12px;height:12px}
+#out .no{background:#ffffff14;color:#ffffff59}
+dialog .out{justify-content:center;margin-top:8px}
+dialog .out span{border:1px solid #c5cbdb}
+dialog .out .no{opacity:.28}
 
 /* Kartlar */
 .card{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.44);flex:none;margin:0;padding:0;border:1px solid #b9b5c2;border-radius:calc(var(--w)*.12);background:#fff;color:#1b1a22;box-shadow:0 2px 6px #0006}
@@ -124,7 +125,7 @@ button.seat.empty small{color:var(--gold);font-weight:600}
 .crown{width:64px;height:64px;color:var(--gold);filter:drop-shadow(0 4px 6px #000a)}
 .bit{width:22px;height:22px}
 .banner{display:grid;justify-items:center;gap:4px;padding:16px 34px 18px;border-radius:16px;background:#191623f2;border:2px solid var(--gold);box-shadow:0 14px 44px #000c;text-align:center;white-space:nowrap;color:var(--soft)}
-.banner b{display:flex;align-items:center;gap:.25em;color:var(--ink);font-size:clamp(2rem,8vw,3.6rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.banner b{display:flex;align-items:center;gap:.25em;color:var(--ink);font-size:clamp(2.6rem,11vw,6rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
 .banner svg{width:.8em;height:.8em}
 .banner .H,.banner .D{color:#ff6b72}
 
@@ -156,9 +157,8 @@ button.seat.empty small{color:var(--gold);font-weight:600}
 .rank li:first-child{font-size:1.3rem;font-weight:800;color:var(--gold)}
 
 /* Puanlar */
-aside{overflow:auto;padding:16px;background:#fbfbfd;color:#1c2440}
-aside h2{margin:0 0 8px;font-size:1.25rem}
-aside button{background:#fff;border-color:#c5cbdb;float:right;display:none}
+#scores{width:min(94vw,640px)}
+#scores h2{margin:0 0 8px;font-size:1.25rem}
 table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
 td,th{border-bottom:1px solid #cfd6e6;padding:7px 3px;text-align:right}
 th{overflow:hidden;text-overflow:ellipsis}
@@ -172,17 +172,10 @@ dialog button{background:#1c2440;color:#fff;margin-top:10px}
 dialog select{background:#fff;border:1px solid #c5cbdb;border-radius:7px;padding:6px}
 dialog label{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:10px 0}
 .lasts{--w:56px;display:flex;justify-content:center;gap:10px;margin:12px 0;text-align:center}
-.eaten{--w:36px;display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
 #lastbody p{margin:7px 0}
 #msg{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#fff;color:#1c2440;font-weight:600;padding:10px 16px;border-radius:9px;box-shadow:0 6px 24px #000a;z-index:9;width:max-content;max-width:92%}
 #msg:empty{display:none}
 
-@media(max-width:1000px){
-  #game{grid-template-columns:minmax(0,1fr)}
-  #scorebtn,aside button{display:block}
-  aside{display:none;position:fixed;inset:0 0 0 auto;width:min(390px,100%);z-index:5;box-shadow:0 0 50px #000}
-  aside.open{display:block}
-}
 @media(max-width:620px){
   .fan{--w:78px}
   #play{padding:8px}
@@ -193,8 +186,8 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
   #s1 .seat,#s3 .seat{flex-direction:column;text-align:center;width:82px;padding:7px 4px;gap:4px}
   .seat b{max-width:74px}
   .stats{gap:6px;font-size:.74rem}
-  .tag{max-width:112px;font-size:.76rem}
-  #t1,#t3{max-width:88px}
+  .out{gap:3px}
+  #out small{display:none}
   #s1 .stats,#s3 .stats{flex-wrap:wrap;justify-content:center;gap:1px 6px}
   .face0,.face1,.face2,.face3,.plus{width:34px;height:34px;font-size:1rem}
   .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
@@ -218,22 +211,22 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
 <div id="game" hidden>
   <main id="play">
     <header><div id="info"></div><nav>
-      <button id="scorebtn" onclick="scores.classList.add('open')">Puanlar</button>
+      <button id="scorebtn" onclick="scores.showModal()">Puanlar</button>
       <button id="lastbtn" onclick="lastdlg.showModal()">Son el</button>
       <button id="bots" onclick="act({action:'bots'})" title="Boş sandalyelere bot oturtur" hidden>Test: bot ekle</button>
       <button id="invite">Davet et</button>
       <button onclick="prefs.showModal()">Görünüm</button>
       <button id="leave">Çık</button>
     </nav></header>
+    <div id="out"></div>
     <div class="stage">
-      <div style="grid-area:top"><div id="s2"></div><div class="tag" id="t2"></div></div><div style="grid-area:left"><div id="s1"></div><div class="tag" id="t1"></div></div>
+      <div style="grid-area:top" id="s2"></div><div style="grid-area:left" id="s1"></div>
       <div id="trump" aria-hidden="true"></div><div class="mid" id="mid"></div><div id="center"></div>
-      <div style="grid-area:right"><div id="s3"></div><div class="tag" id="t3"></div></div><div style="grid-area:me"><div id="s0"></div><div class="tag" id="t0"></div></div>
+      <div style="grid-area:right" id="s3"></div><div style="grid-area:me" id="s0"></div>
     </div>
     <div id="panel"></div>
     <div id="hand"></div>
   </main>
-  <aside id="scores"><button onclick="scores.classList.remove('open')">Kapat</button><h2>Puanlar</h2><div id="sheet"></div></aside>
 </div>
 <div id="fx" aria-hidden="true"></div>
 <p id="msg" role="status"></p>
@@ -247,6 +240,7 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
   <label>Tek oynanabilir kartı kendiliğinden at <input type="checkbox" id="auto"></label>
   <form method="dialog"><button>Kapat</button></form>
 </dialog>
+<dialog id="scores"><h2>Puanlar</h2><div id="sheet"></div><form method="dialog"><button>Kapat</button></form></dialog>
 <dialog id="lastdlg" style="width:min(92vw,520px)"><div id="lastbody"></div><form method="dialog"><button>Kapat</button></form></dialog>
 <script>
 const $ = id => document.getElementById(id);
@@ -334,7 +328,7 @@ const seatEl = p => $('s' + (p - base + 4) % 4).firstElementChild;
 function fly(html, frames, opts) { // geçici parça: bitince kendini siler
   $('fx').insertAdjacentHTML('beforeend', html);
   const el = $('fx').lastElementChild;
-  el.animate(frames, { fill:'both', ...opts });
+  el.animate(typeof frames === 'function' ? frames(el) : frames, { fill:'both', ...opts });
   setTimeout(() => el.remove(), (opts.delay || 0) + opts.duration + 60);
 }
 async function deal(s) {
@@ -354,10 +348,18 @@ async function deal(s) {
 }
 function banner(s, names) {
   if (!moving()) return;
-  const [x, y] = middle($('mid')), at = `translate(${x}px,${y}px) translate(-50%,-50%)`, koz = s.contract === 'koz';
+  const [x, y] = middle($('mid')), at = (x, y) => `translate(${x}px,${y}px) translate(-50%,-50%)`, koz = s.contract === 'koz';
   const title = koz ? `Koz ${SNAME[s.trump].toLocaleLowerCase('tr')} <span class="${s.trump}">${icon(s.trump)}</span>` : GAMES[s.contract];
   fly(`<div class="banner"><span>${names[s.chooser]} seçti</span><b>${title}</b><span>${koz ? 'el başı +50' : COST[s.contract]}</span></div>`,
-    [{ transform:at + ' scale(.6)', opacity:0 }, { transform:at + ' scale(1.04)', opacity:1, offset:.12 }, { transform:at, opacity:1, offset:.18 }, { transform:at, opacity:1, offset:.82 }, { transform:at + ' scale(.94)', opacity:0 }], { duration:1700, easing:'ease-out' });
+    el => { // ortada büyük görünür, sonra sol üstteki başlığın üstüne küçülür
+      const goal = $('info').firstElementChild, [gx, gy] = middle(goal), size = e => parseFloat(getComputedStyle(e).fontSize);
+      const small = ' scale(' + size(goal) / size(el.querySelector('b')) + ')', opts = { duration:2300 };
+      goal.animate([{ opacity:0 }, { opacity:0, offset:.93 }, { opacity:1 }], opts);
+      el.animate([{ offset:.62 }, { background:'#19162300', borderColor:'#0000', boxShadow:'none', offset:.75 }, { background:'#19162300', borderColor:'#0000', boxShadow:'none' }], opts);
+      for (const e of el.querySelectorAll(':scope>span')) e.animate([{ opacity:1, offset:.6 }, { opacity:0, offset:.68 }, { opacity:0 }], opts);
+      return [{ transform:at(x, y) + ' scale(.6)', opacity:0 }, { transform:at(x, y) + ' scale(1.04)', opacity:1, offset:.1 }, { transform:at(x, y), offset:.15 },
+        { transform:at(x, y), offset:.62, easing:'cubic-bezier(.6,0,.2,1)' }, { transform:at(gx, gy) + small, opacity:1, offset:.94 }, { transform:at(gx, gy) + small, opacity:0 }];
+    }, { duration:2300 });
 }
 function gains(diff) {
   if (!moving()) return;
@@ -396,7 +398,7 @@ function door() {
   clearTimeout(autoTimer);
   $('fx').innerHTML = '';
   store(sessionStorage, 'king', null);
-  for (const d of [lastdlg, prefs]) d.close();
+  for (const d of [lastdlg, prefs, scores]) d.close();
   $('game').hidden = true;
   $('door').hidden = false;
   document.title = 'King';
@@ -495,12 +497,8 @@ function lastView(s, names) {
   if (s.phase === 'lobby') return trick;
   const live = s.phase === 'play';
   const h = live ? { g:s.contract, won:s.won, eaten:s.eaten, points:s.points } : s.history.at(-1);
-  if (!h || gameOf(h) === 'koz' || !h.eaten) return trick;
-  const g = gameOf(h);
-  return `${trick}<p><b>${live ? 'Bu oyunda' : 'Biten oyunda'} alınanlar: ${ALL[g]}</b></p>` + names.map((n, p) => {
-    const info = g === 'el' ? `${h.won[p]} el` : g === 'son' ? `${-h.points[p] / 180} ceza eli` : `<span class="eaten">${h.eaten[p].map(c => face(c)).join('') || '–'}</span>`;
-    return `<p><b>${n}</b>: ${info} (${h.points[p]})</p>`;
-  }).join('');
+  if (!h) return trick;
+  return trick + (outView(h) && `<p><b>${live ? 'Bu oyunda' : 'Biten oyunda'} çıkanlar: ${ALL[gameOf(h)]}</b></p>${outView(h)}`);
 }
 
 /* Masa */
@@ -521,23 +519,14 @@ function seatView(s, p) {
   const inner = `<span class="who"><span class="face${p} ${on ? '' : 'off'}">${esc([...name][0].toLocaleUpperCase('tr'))}</span>${boss}</span><span><b>${esc(name)}</b><small>${note}</small>${stats}</span>`;
   return canSit ? `<button class="seat empty ${turn}" ${sitAttr}>${inner}</button>` : `<div class="seat ${turn}">${inner}</div>`;
 }
-function tagView(h, p) { // h: süren ya da yeni biten oyun
-  const g = h && gameOf(h);
-  if (!g || g === 'koz') return '';
-  if (g === 'el' || g === 'son') {
-    const n = g === 'el' ? h.won?.[p] : -h.points[p] / 180;
-    return n ? `<span>${n} el</span>` : '';
-  }
-  const list = h.eaten?.[p] || [];
-  if (g === 'kupa') return list.length ? `<span class="H">${icon('H')}×${list.length}</span>` : '';
-  return list.map(c => `<span class="${c[0]}">${c.slice(1)}${icon(c[0])}</span>`).join('');
-}
-function tags(h) {
-  for (let i = 0; i < 4; i++) {
-    const id = 't' + i, html = tagView(h, (base + i) % 4), grew = html && cache[id] !== undefined && cache[id] !== html;
-    set(id, html);
-    if (grew && moving()) $(id).animate([{ scale:1 }, { scale:1.25 }, { scale:1 }], { duration:380 });
-  }
+const PENALTY = { // oyundaki ceza kartları, gösterilme sırasıyla
+  kupa:RANK.map(r => 'H' + r), erkek:['K','J'].flatMap(r => Object.keys(SNAME).map(s => s + r)), kiz:Object.keys(SNAME).map(s => s + 'Q'), rifki:['HK'] };
+function outView(h) { // h: süren ya da yeni biten oyun
+  const all = h && PENALTY[gameOf(h)];
+  if (!all || !h.eaten) return '';
+  const out = h.eaten.flat();
+  return `<div class="out"><small>Çıkan ${out.length}/${all.length}</small>${all.map(c => { const on = out.includes(c);
+    return `<span class="${c[0]} ${on ? '' : 'no'}" title="${SNAME[c[0]]} ${c.slice(1)}: ${on ? 'çıktı' : 'çıkmadı'}">${c.slice(1)}${icon(c[0])}</span>`; }).join('')}</div>`;
 }
 function centerView(s) {
   if (s.phase !== 'lobby') return '';
@@ -629,12 +618,12 @@ async function render(s) {
   set('sheet', scoreView(s, names));
   if (s.phase === 'play') set('panel', panelView(s, names));
   await table(s);
-  tags(s.phase === 'play' ? { g:s.contract, won:s.won, eaten:s.eaten, points:s.points } : gone || s.phase === 'over' ? s.history.at(-1) : null); // el toplanınca güncellenir
+  set('out', outView(s.phase === 'play' ? { g:s.contract, won:s.won, eaten:s.eaten, points:s.points } : gone || s.phase === 'over' ? s.history.at(-1) : null)); // el toplanınca güncellenir
   if (s.phase === 'over') set('panel', panelView(s, names)); // yerleşim otursun, animasyon doğru yere gelsin
   if (old?.scores && started && s.history.length >= old.history.length) gains(s.scores.map((n, p) => n - old.scores[p]));
   if (fresh) {
     if (gone) await wait(moving() ? 900 : 0);
-    if (s.phase === 'choose') tags(null);
+    if (s.phase === 'choose') set('out', '');
     set('hand', handView(s));
     await deal(s);
   }
@@ -661,6 +650,11 @@ $('leave').onclick = async () => {
   call({ ...mine, action:'leave' });
 };
 addEventListener('resize', () => { if (state) { set('hand', handView(state)); layMid(); } });
+
+scores.onclick = e => { // pencerenin dışına tıklayınca kapanır
+  const b = scores.getBoundingClientRect();
+  if (e.target === scores && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) scores.close();
+};
 
 async function poll() { // sunucu, bir şey değişene kadar yanıtı bekletir
   for (;;) {

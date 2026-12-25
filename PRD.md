@@ -24,11 +24,11 @@ Her oyuncunun 3 ceza, 2 koz hakkı vardır. Her ceza oyunda en fazla 2 kez seçi
 | Oyun | Puan | Özel kural |
 |---|---|---|
 | El almaz | El başı −50 | |
-| Kupa almaz | Kupa başı −30 | Kupa ile çıkılmaz (elde yalnız kupa varsa hariç). Renk yoksa kupa atılır. |
+| Kupa almaz | Kupa başı −30 | Kupa çıkmadan kupa ile başlanmaz (elde yalnız kupa varsa hariç); çıktıktan sonra başlanabilir. Renk yoksa kupa atılır. |
 | Erkek almaz | Papaz/vale başı −60 | Renk yoksa papaz/vale atılır. Yerde daha büyüğü varsa eldeki papaz/vale atılır. |
 | Kız almaz | Kız başı −100 | Erkek almaz ile aynı mantık, kızlar için. |
 | Son iki | Son iki elin her biri −180 | |
-| Rıfkı (kupa papazı) | −320 | Kupa ile çıkılmaz. Renk yoksa rıfkı atılır. Yerde kupa ası varsa rıfkı atılır. |
+| Rıfkı (kupa papazı) | −320 | Kupa çıkmadan kupa ile başlanmaz (Kupa almaz ile aynı). Renk yoksa rıfkı atılır. Yerde kupa ası varsa rıfkı atılır. |
 | Koz | El başı +50 | Renge uyulur ve mümkünse yükseltilir. Renk yoksa koz çakılır, mümkünse büyüğü. Koz kırılmadan kozla çıkılmaz. |
 
 Ceza kartlarının hepsi çıkınca el erken biter. Toplam puan sıfırdır.
@@ -69,6 +69,7 @@ Oyun boyunca sunucuyu çalıştıran bilgisayar açık kalmalıdır. Sunucu kapa
 - Dokulu çuha, ahşap kenar, lamba ışığı ve 5 masa teması.
 - Seçilen oyunun afişi, koz filigranı, yerdeki eli alan kartın vurgusu.
 - Sandalyede kalan kart, alınan el ve o oyundaki puan; oyunu seçende taç.
-- Süren oyunda alınan cezalar (kartlar, kupa sayısı veya el sayısı) sandalyenin yanında; her el toplanınca güncellenir.
+- Süren oyunda çıkan ceza kartları sol üstte tek sırada; her el toplanınca güncellenir.
+- Puanlar ortada açılıp kapanan pencerede.
 - Ön seçim: sıra gelmeden işaretlenen kart, sıra gelince kurala uyuyorsa atılır. Tekrar tıklamak iptal eder.
 - Tek oynanabilir kartı kendiliğinden atma (ayar, varsayılan kapalı).

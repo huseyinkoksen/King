@@ -51,7 +51,7 @@ function legal(r, seat) {
   const penalty = c => (g === 'erkek' && 'KJ'.includes(c.slice(1))) || (g === 'kiz' && c.slice(1) === 'Q');
 
   if (!trick.length) {
-    if (g === 'kupa' || g === 'rifki') return only(hand.filter(c => c[0] !== 'H'), hand);
+    if (['kupa', 'rifki'].includes(g) && !r.broken) return only(hand.filter(c => c[0] !== 'H'), hand);
     if (g === 'koz' && !r.broken) return only(hand.filter(c => c[0] !== trump), hand);
     return hand;
   }
@@ -138,7 +138,7 @@ function choose(r, seat, game, trump) {
 function play(r, seat, card) {
   if (r.phase !== 'play' || seat !== r.turn) throw 'Sıra sende değil.';
   if (!legal(r, seat).includes(card)) throw 'Bu kartı şimdi oynayamazsın.';
-  if (r.contract === 'koz' && card[0] === r.trump) r.broken = true;
+  if (card[0] === (['kupa', 'rifki'].includes(r.contract) ? 'H' : r.trump)) r.broken = true; // kupa ya da koz çıktı, artık onunla başlanabilir
   r.hands[seat] = r.hands[seat].filter(c => c !== card);
   r.trick.push({ p:seat, c:card });
   if (r.trick.length === 4) finishTrick(r);
@@ -224,7 +224,7 @@ function botTurn(r) { // sıra bottaysa, istemcideki animasyonlar bitecek kadar 
   clearTimeout(botTimers.get(r.code));
   botTimers.delete(r.code);
   if (!['choose', 'play'].includes(r.phase) || !r.players[r.turn]?.bot) return;
-  const delay = r.phase === 'choose' ? 5000 : r.tricks && !r.trick.length ? 2400 : 1000;
+  const delay = r.phase === 'choose' ? 5000 : !r.trick.length ? 2400 : 1000;
   botTimers.set(r.code, setTimeout(() => {
     if (rooms[r.code] !== r) return;
     if (r.phase === 'choose') botChoose(r, r.turn);
