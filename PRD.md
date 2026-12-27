@@ -19,7 +19,7 @@ Kapsam dışı (v1): bot (yalnız test için sonradan eklendi), sohbet, kalıcı
 5. 20 el sonunda sıralama gösterilir.
 
 ## Kurallar
-Her oyuncunun 3 ceza, 2 koz hakkı vardır. Her ceza oyunda en fazla 2 kez seçilir.
+Her oyuncunun 3 ceza, 2 koz hakkı vardır. Herkes bir ceza söylemeden koz söylenemez (ilk 4 el cezadır). Her ceza oyunda en fazla 2 kez seçilir.
 
 | Oyun | Puan | Özel kural |
 |---|---|---|

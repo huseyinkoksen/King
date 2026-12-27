@@ -545,9 +545,9 @@ function panelView(s, names) {
   if (s.turn !== s.seat) return `<p>${names[s.turn]} oyun seçiyor…</p>`;
   const r = s.rights[s.seat];
   const pick = (label, ok, data) => `<button ${ok ? '' : 'disabled'} onclick='act(${JSON.stringify(data)})'>${label}</button>`;
-  return `<p><b>Oyununu seç.</b> Kalan hakkın: ${r.ceza} ceza, ${r.koz} koz</p><div class="pick">` +
+  return `<p><b>Oyununu seç.</b> Kalan hakkın: ${r.ceza} ceza, ${r.koz} koz${r.ceza === 3 ? '. Koz, herkes bir ceza söyledikten sonra açılır.' : ''}</p><div class="pick">` +
     Object.entries(GAMES).map(([k, v]) => pick(`${v}<small>${COST[k]}</small>`, r.ceza && (s.used[k] || 0) < 2, { action:'choose', game:k })).join('') +
-    '</div><div class="pick koz">' + Object.keys(SNAME).map(k => pick(`<span class="${k}">${icon(k)}</span>${SNAME[k]}`, r.koz, { action:'choose', game:'koz', trump:k })).join('') + '</div>';
+    '</div><div class="pick koz">' + Object.keys(SNAME).map(k => pick(`<span class="${k}">${icon(k)}</span>${SNAME[k]}`, r.koz && r.ceza < 3, { action:'choose', game:'koz', trump:k })).join('') + '</div>';
 }
 function handView(s) {
   if (s.seat < 0) return `<p class="watch">${s.free.some(Boolean) ? 'Oynamak için boş bir sandalyeye otur.' : 'Masa dolu, oyunu izliyorsun.'}</p>`;

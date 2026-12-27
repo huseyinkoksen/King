@@ -128,6 +128,7 @@ function choose(r, seat, game, trump) {
   if (!Object.hasOwn(NAMES, game)) throw 'Geçersiz oyun.';
   const right = game === 'koz' ? 'koz' : 'ceza';
   if (!r.rights[seat][right]) throw 'Bu türde hakkın kalmadı.';
+  if (game === 'koz' && r.rights[seat].ceza === 3) throw 'Herkes bir ceza söylemeden koz söylenemez.'; // seçim sırayla döndüğü için ilk tur hep ceza olur
   if (game === 'koz' && !Object.hasOwn(SUITS, trump)) throw 'Koz rengini seç.';
   if (game !== 'koz' && r.used[game] >= 2) throw 'Bu ceza iki kez oynandı.';
   r.rights[seat][right]--;
@@ -204,7 +205,7 @@ function botChoose(r, seat) {
   const count = s => r.hands[seat].filter(c => c[0] === s).length;
   const trump = Object.keys(SUITS).reduce((a, b) => count(b) > count(a) ? b : a);
   const { ceza, koz } = r.rights[seat];
-  if (koz && (!ceza || count(trump) >= 5)) return choose(r, seat, 'koz', trump);
+  if (koz && ceza < 3 && (!ceza || count(trump) >= 5)) return choose(r, seat, 'koz', trump);
   const open = Object.keys(NAMES).filter(g => g !== 'koz' && (r.used[g] || 0) < 2);
   choose(r, seat, open[crypto.randomInt(open.length)]);
 }
