@@ -29,7 +29,7 @@ Her oyuncunun 3 ceza, 2 koz hakkı vardır. Herkes bir ceza söylemeden koz söy
 | Kız almaz | Kız başı −100 | Erkek almaz ile aynı mantık, kızlar için. |
 | Son iki | Son iki elin her biri −180 | |
 | Rıfkı (kupa papazı) | −320 | Kupa çıkmadan kupa ile başlanmaz (Kupa almaz ile aynı). Renk yoksa rıfkı atılır. Yerde kupa ası varsa rıfkı atılır. |
-| Koz | El başı +50 | Renge uyulur ve mümkünse yükseltilir. Renk yoksa koz çakılır, mümkünse büyüğü. Koz kırılmadan kozla çıkılmaz. |
+| Koz | El başı +50 | Renge uyulur; yükseltme zorunluluğu yalnız kozdadır. Renk yoksa koz çakılır, mümkünse büyüğü. Koz kırılmadan kozla çıkılmaz. |
 
 Ceza kartlarının hepsi çıkınca el erken biter. Toplam puan sıfırdır.
 Kurallar yöreye göre değişir; farklı oynuyorsanız `server.js` içindeki `legal` fonksiyonu güncellenir.

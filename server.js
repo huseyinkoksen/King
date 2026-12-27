@@ -63,7 +63,7 @@ function legal(r, seat) {
 
   if (same.length) {
     if (g === 'koz') {
-      if (led !== trump && table.some(c => c[0] === trump)) return same;
+      if (led !== trump) return same; // yükseltme zorunluluğu yalnız kozda
       return only(same.filter(c => val(c) > high), same);
     }
     if (g === 'rifki' && led === 'H' && table.includes('HA') && same.includes('HK')) return ['HK'];
@@ -212,9 +212,12 @@ function botChoose(r, seat) {
 
 function botCard(r, seat) {
   const list = legal(r, seat).sort((a, b) => val(a) - val(b)), low = list[0], high = list.at(-1);
-  if (r.contract === 'koz') return r.trick.length ? low : high;
-  if (!r.trick.length) return low;
+  if (!r.trick.length) return r.contract === 'koz' ? high : low;
   const led = r.trick[0].c[0];
+  if (r.contract === 'koz') { // eli alan en küçük kart, alamıyorsa en küçüğü
+    const table = r.trick.map(t => t.c), cut = led !== r.trump && table.some(c => c[0] === r.trump);
+    return (low[0] === led && !cut && list.find(c => val(c) > top(table.filter(c => c[0] === led)))) || low;
+  }
   if (list[0][0] !== led) return high; // renk yok: en büyüğünden kurtul
   const best = top(r.trick.map(t => t.c).filter(c => c[0] === led));
   return list.filter(c => val(c) < best).at(-1) || low; // eli almadan atılabilecek en büyük kart
