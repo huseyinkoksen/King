@@ -99,6 +99,28 @@ dialog .out{justify-content:center;margin-top:8px}
 dialog .out span{border:1px solid #c5cbdb}
 dialog .out .no{opacity:.28}
 
+/* Ceza özeti: sol üstte, düğmeyle açılıp kapanır */
+.lead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#sumbtn{padding:5px 10px;font-size:.85rem;white-space:nowrap}
+#sumbtn[aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+.sumbox{position:relative;height:0;z-index:4}
+#sum{position:absolute;left:0;top:6px;width:430px;max-width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:#191623f5;box-shadow:0 8px 24px #000a}
+#sum:empty{display:none}
+#out:empty+.sumbox #sum{top:-36px} /* çıkan kart sırası yoksa onun yerini kullan */
+#sum table{font-size:.82rem;line-height:1.25}
+#sum td,#sum th{width:auto;padding:3px 2px;border:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sum td:first-child,#sum th:first-child{width:21%;text-align:left}
+#sum th{font-weight:600;color:var(--soft);border-bottom:1px solid var(--line)}
+#sum td:last-child{font-weight:800}
+#sum th:last-child{width:14%}
+#sum .now{background:#f6b73c24}
+#sum th.now{color:var(--gold)}
+#sum .bad{color:#ff9c9c}
+#sum .nil{color:#746c88}
+.pips{display:flex;justify-content:center;gap:3px;margin:2px 0 1px}
+.pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid #8b82a3}
+.pips .on{background:var(--gold);border-color:var(--gold)}
+
 /* Kartlar */
 .card{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.44);flex:none;margin:0;padding:0;border:1px solid #b9b5c2;border-radius:calc(var(--w)*.12);background:#fff;color:#1b1a22;box-shadow:0 2px 6px #0006}
 .card:not(:disabled):hover{border-color:#b9b5c2}
@@ -204,6 +226,9 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
   #s1 .nm,#s3 .nm{flex-direction:column;gap:4px;margin-bottom:3px}
   .stats{gap:6px;font-size:.74rem}
   .out{gap:3px}
+  #sum{padding:5px 6px}
+  #sum table{font-size:.76rem}
+  #sum th{letter-spacing:-.02em}
   #out small{display:none}
   #s1 .stats,#s3 .stats{flex-wrap:wrap;justify-content:center;gap:1px 6px}
   .face0,.face1,.face2,.face3,.plus{width:34px;height:34px;font-size:1rem}
@@ -227,7 +252,7 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
 <div id="door"></div>
 <div id="game" hidden>
   <main id="play">
-    <header><div id="info"></div><nav>
+    <header><div class="lead"><div id="info"></div><button id="sumbtn" aria-controls="sum" title="Oynanan cezalar ve alınan puanlar"></button></div><nav>
       <button id="scorebtn" onclick="scores.showModal()">Puanlar</button>
       <button id="lastbtn" onclick="lastdlg.showModal()">Son el</button>
       <button id="bots" onclick="act({action:'bots'})" title="Boş sandalyelere bot oturtur" hidden>Test: bot ekle</button>
@@ -236,6 +261,7 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
       <button id="leave">Çık</button>
     </nav></header>
     <div id="out"></div>
+    <div class="sumbox"><div id="sum"></div></div>
     <div class="stage">
       <div style="grid-area:top" id="s2"></div><div style="grid-area:left" id="s1"></div>
       <div id="trump" aria-hidden="true"></div><div class="mid" id="mid"></div><div id="center"></div>
@@ -511,6 +537,23 @@ function scoreView(s, names) {
   return `<table>${row('Oyun', names, 'th')}${rows}${row('Toplam', s.scores, 'th')}</table>` +
     (s.history.length ? `<h2 style="margin-top:24px">El el döküm</h2><table>${row('El', names, 'th')}${s.history.map((h, i) => row(`${i + 1}. ${h.title}`, h.points)).join('')}</table>` : '');
 }
+const SHORT = { el:'El', kupa:'Kupa', erkek:'Erkek', kiz:'Kız', son:'Son 2', rifki:'Rıfkı' };
+const sumOpen = () => look.sum ?? (innerWidth >= 1100 && innerHeight >= 600); // seçim yapılmadıysa geniş ekranda açık
+function sumView(s, names) { // her ceza kaç kez oynandı, kim kaç puan aldı
+  const hands = [...s.history, ...(s.phase === 'play' ? [{ g:s.contract, points:s.points }] : [])].filter(h => gameOf(h) !== 'koz');
+  const cols = Object.keys(SHORT).map(g => ({ g, now:s.phase === 'play' && s.contract === g ? 'now' : '', list:hands.filter(h => gameOf(h) === g) }));
+  const cell = (n, cls = '') => `<td class="${cls} ${n < 0 ? 'bad' : 'nil'}">${n < 0 ? '−' + -n : n}</td>`;
+  const total = (list, p) => list.reduce((t, h) => t + h.points[p], 0);
+  return `<table><tr><th>Ceza</th>${cols.map(c => `<th class="${c.now}" title="${GAMES[c.g]}: ${c.list.length}/2 oynandı">${SHORT[c.g]}<span class="pips">${[0, 1].map(i => `<i class="${i < c.list.length ? 'on' : ''}"></i>`).join('')}</span></th>`).join('')}<th title="Cezalardan toplam puan">Top.</th></tr>` +
+    names.map((n, p) => `<tr><td>${n}</td>${cols.map(c => cell(c.list.length ? total(c.list, p) : '–', c.now)).join('')}${cell(total(hands, p))}</tr>`).join('') + '</table>';
+}
+function showSum(s) {
+  const started = s.phase !== 'lobby', open = started && sumOpen();
+  $('sumbtn').hidden = !started;
+  $('sumbtn').setAttribute('aria-expanded', open);
+  if (started) set('sumbtn', `Cezalar ${Object.keys(SHORT).reduce((t, g) => t + (s.used[g] || 0), 0)}/12 ${open ? '▴' : '▾'}`);
+  set('sum', open ? sumView(s, s.names.map(n => n ? esc(n) : 'Boş')) : '');
+}
 function lastView(s, names) {
   const trick = s.last ? `<p><b>Son eli ${names[s.last.winner]} aldı</b></p><div class="lasts">${s.last.cards.map(t => `<div>${face(t.c)}<small>${names[t.p]}</small></div>`).join('')}</div>` : '<p>Henüz tamamlanan el yok.</p>';
   if (s.phase === 'lobby') return trick;
@@ -648,6 +691,7 @@ async function render(s) {
   set('lastbody', lastView(s, names));
   set('final', s.phase === 'over' ? rankView(s, names) : '');
   set('sheet', scoreView(s, names));
+  if (!started) showSum(s);
   if (s.phase === 'play') set('panel', panelView(s, names));
   await table(s);
   set('out', outView(s.phase === 'play' ? { g:s.contract, won:s.won, eaten:s.eaten, points:s.points } : gone || s.phase === 'over' ? s.history.at(-1) : null)); // el toplanınca güncellenir
@@ -662,6 +706,7 @@ async function render(s) {
   if (old && s.phase === 'play' && (old.phase !== 'play' || old.handNo !== s.handNo)) banner(s, names);
   if (s.phase === 'over' && old && old.phase !== 'over') celebrate(s);
   showScores(s, old);
+  showSum(s); // puanlar el toplanınca değişsin
   set('panel', panelView(s, names)); // seçim, son el toplandıktan sonra açılsın
   layMid();
   autoplay(s);
@@ -682,8 +727,9 @@ $('leave').onclick = async () => {
   door();
   call({ ...mine, action:'leave' });
 };
-addEventListener('resize', () => { document.documentElement.style.setProperty('--w', cardW() + 'px'); if (state) { set('hand', handView(state)); layMid(); } });
+addEventListener('resize', () => { document.documentElement.style.setProperty('--w', cardW() + 'px'); if (state) { showSum(state); set('hand', handView(state)); layMid(); } });
 
+$('sumbtn').onclick = () => { look.sum = !sumOpen(); store(localStorage, 'look', look); showSum(state); };
 scores.onclick = e => { // pencerenin dışına tıklayınca kapanır
   const b = scores.getBoundingClientRect();
   if (e.target === scores && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) scores.close();
