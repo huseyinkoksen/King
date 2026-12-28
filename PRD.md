@@ -71,6 +71,6 @@ Oyun boyunca sunucuyu çalıştıran bilgisayar açık kalmalıdır. Sunucu kapa
 - Sandalyede oynanan ceza ve koz sayısı, kalan kart, alınan el ve o oyundaki puan; oyunu seçende taç.
 - Süren oyunda çıkan ceza kartları sol üstte tek sırada; her el toplanınca güncellenir.
 - Puanlar ortada açılıp kapanan pencerede.
-- Sol üstte ceza özeti: her ceza kaç kez oynandı, kim kaç puan aldı. "Cezalar" düğmesiyle açılıp kapanır.
+- Sol üstte ceza özeti: her ceza kaç kez oynandı, kim kaç puan aldı; altında koz elleri tek tek ve toplam. Düğmesiyle açılıp kapanır.
 - Ön seçim: sıra gelmeden işaretlenen kart, sıra gelince kurala uyuyorsa atılır. Tekrar tıklamak iptal eder.
 - Tek oynanabilir kartı kendiliğinden atma (ayar, varsayılan kapalı).

@@ -116,6 +116,12 @@ dialog .out .no{opacity:.28}
 #sum .now{background:#f6b73c24}
 #sum th.now{color:var(--gold)}
 #sum .bad{color:#ff9c9c}
+#sum .good{color:#8ff0a4}
+#sum table+table{margin-top:6px;border-top:1px solid var(--line)}
+#sum th svg{width:13px;height:13px;margin:2px auto}
+#sum th.H,#sum th.D{color:#ff6b72}
+#sum th.S,#sum th.C{color:var(--ink)}
+@media(min-width:1100px){#game:has(#sum table) .stage{width:min(980px,100% - 444px);margin-left:max(444px,50% - 490px);margin-right:0}} /* özet açıkken masa yanına kayar */
 #sum .nil{color:#746c88}
 .pips{display:flex;justify-content:center;gap:3px;margin:2px 0 1px}
 .pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid #8b82a3}
@@ -252,7 +258,7 @@ dialog label{display:flex;justify-content:space-between;align-items:center;gap:2
 <div id="door"></div>
 <div id="game" hidden>
   <main id="play">
-    <header><div class="lead"><div id="info"></div><button id="sumbtn" aria-controls="sum" title="Oynanan cezalar ve alınan puanlar"></button></div><nav>
+    <header><div class="lead"><div id="info"></div><button id="sumbtn" aria-controls="sum" title="Oynanan cezalar, kozlar ve puanlar"></button></div><nav>
       <button id="scorebtn" onclick="scores.showModal()">Puanlar</button>
       <button id="lastbtn" onclick="lastdlg.showModal()">Son el</button>
       <button id="bots" onclick="act({action:'bots'})" title="Boş sandalyelere bot oturtur" hidden>Test: bot ekle</button>
@@ -538,20 +544,26 @@ function scoreView(s, names) {
     (s.history.length ? `<h2 style="margin-top:24px">El el döküm</h2><table>${row('El', names, 'th')}${s.history.map((h, i) => row(`${i + 1}. ${h.title}`, h.points)).join('')}</table>` : '');
 }
 const SHORT = { el:'El', kupa:'Kupa', erkek:'Erkek', kiz:'Kız', son:'Son 2', rifki:'Rıfkı' };
-const sumOpen = () => look.sum ?? (innerWidth >= 1100 && innerHeight >= 600); // seçim yapılmadıysa geniş ekranda açık
+const sumOpen = () => look.sum ?? (innerWidth >= 1200 && innerHeight >= 600); // seçim yapılmadıysa geniş ekranda açık
 function sumView(s, names) { // her ceza kaç kez oynandı, kim kaç puan aldı
-  const hands = [...s.history, ...(s.phase === 'play' ? [{ g:s.contract, points:s.points }] : [])].filter(h => gameOf(h) !== 'koz');
+  const all = [...s.history, ...(s.phase === 'play' ? [{ g:s.contract, points:s.points, trump:s.trump, by:s.chooser, now:'now' }] : [])];
+  const hands = all.filter(h => gameOf(h) !== 'koz'), kozlar = all.filter(h => gameOf(h) === 'koz');
   const cols = Object.keys(SHORT).map(g => ({ g, now:s.phase === 'play' && s.contract === g ? 'now' : '', list:hands.filter(h => gameOf(h) === g) }));
-  const cell = (n, cls = '') => `<td class="${cls} ${n < 0 ? 'bad' : 'nil'}">${n < 0 ? '−' + -n : n}</td>`;
+  const cell = (n, cls = '') => `<td class="${cls} ${n < 0 ? 'bad' : n > 0 ? 'good' : 'nil'}">${n < 0 ? '−' + -n : n}</td>`;
   const total = (list, p) => list.reduce((t, h) => t + h.points[p], 0);
   return `<table><tr><th>Ceza</th>${cols.map(c => `<th class="${c.now}" title="${GAMES[c.g]}: ${c.list.length}/2 oynandı">${SHORT[c.g]}<span class="pips">${[0, 1].map(i => `<i class="${i < c.list.length ? 'on' : ''}"></i>`).join('')}</span></th>`).join('')}<th title="Cezalardan toplam puan">Top.</th></tr>` +
-    names.map((n, p) => `<tr><td>${n}</td>${cols.map(c => cell(c.list.length ? total(c.list, p) : '–', c.now)).join('')}${cell(total(hands, p))}</tr>`).join('') + '</table>';
+    names.map((n, p) => `<tr><td>${n}</td>${cols.map(c => cell(c.list.length ? total(c.list, p) : '–', c.now)).join('')}${cell(total(hands, p))}</tr>`).join('') + '</table>' +
+    `<table><tr><th>Koz</th>${Array.from({ length:8 }, (_, i) => { // her koz eli ayrı sütun, başlığı koz rengi
+      const h = kozlar[i], suit = h && (h.trump || Object.keys(SNAME).find(k => h.title.includes(SNAME[k].toLocaleLowerCase('tr'))));
+      return h ? `<th class="${h.now || ''} ${suit}" title="${i + 1}. koz: ${SNAME[suit]}, ${names[h.by]} seçti">${icon(suit)}</th>` : `<th class="nil">${i + 1}</th>`;
+    }).join('')}<th title="Kozlardan toplam puan">Top.</th></tr>` +
+    names.map((n, p) => `<tr><td>${n}</td>${Array.from({ length:8 }, (_, i) => cell(kozlar[i] ? kozlar[i].points[p] : '–', kozlar[i]?.now)).join('')}${cell(total(kozlar, p))}</tr>`).join('') + '</table>';
 }
 function showSum(s) {
   const started = s.phase !== 'lobby', open = started && sumOpen();
   $('sumbtn').hidden = !started;
   $('sumbtn').setAttribute('aria-expanded', open);
-  if (started) set('sumbtn', `Cezalar ${Object.keys(SHORT).reduce((t, g) => t + (s.used[g] || 0), 0)}/12 ${open ? '▴' : '▾'}`);
+  if (started) set('sumbtn', `Ceza ${Object.keys(SHORT).reduce((t, g) => t + (s.used[g] || 0), 0)}/12 · Koz ${s.used.koz || 0}/8 ${open ? '▴' : '▾'}`);
   set('sum', open ? sumView(s, s.names.map(n => n ? esc(n) : 'Boş')) : '');
 }
 function lastView(s, names) {
@@ -729,7 +741,7 @@ $('leave').onclick = async () => {
 };
 addEventListener('resize', () => { document.documentElement.style.setProperty('--w', cardW() + 'px'); if (state) { showSum(state); set('hand', handView(state)); layMid(); } });
 
-$('sumbtn').onclick = () => { look.sum = !sumOpen(); store(localStorage, 'look', look); showSum(state); };
+$('sumbtn').onclick = () => { look.sum = !sumOpen(); store(localStorage, 'look', look); showSum(state); layMid(); };
 scores.onclick = e => { // pencerenin dışına tıklayınca kapanır
   const b = scores.getBoundingClientRect();
   if (e.target === scores && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) scores.close();
