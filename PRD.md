@@ -16,7 +16,7 @@ Kapsam dışı (v1): bot (yalnız test için sonradan eklendi), sohbet, kalıcı
 2. Giren kişi masayı görür, boş sandalyelerden birine oturur. Dört sandalye dolunca ilk el dağıtılır.
 3. Sırası gelen kartlarına bakıp ceza veya koz seçer ve ilk kartı atar.
 4. Seçme sırası her el bir sonraki oyuncuya geçer.
-5. 20 el sonunda sıralama gösterilir.
+5. 20 el sonunda sıralama ve skor tablosu açılır; oturan biri "Tekrar oyna" derse aynı masada yeni parti başlar.
 
 ## Kurallar
 Her oyuncunun 3 ceza, 2 koz hakkı vardır. Herkes bir ceza söylemeden koz söylenemez (ilk 4 el cezadır). Her ceza oyunda en fazla 2 kez seçilir.
@@ -51,7 +51,7 @@ Oyun boyunca sunucuyu çalıştıran bilgisayar açık kalmalıdır. Sunucu kapa
 ## v2 arayüz
 - Kart atma ve eli toplama animasyonu (kapatılabilir).
 - Kişiye özel ayarlar: 4 deste, masa rengi, kart boyu. Tarayıcıda saklanır.
-- El kupa, karo, sinek, maça olarak gruplanır; küçükten büyüğe dizilir.
+- El kupa, sinek, karo, maça olarak gruplanır; küçükten büyüğe dizilir.
 - Davet kopyalama, çevrimdışı oyuncu göstergesi.
 - Oyunlar `oyunlar.json` dosyasına kaydedilir; sunucu yeniden açılınca aynı kod ve isimle devam edilir.
 
@@ -68,7 +68,7 @@ Oyun boyunca sunucuyu çalıştıran bilgisayar açık kalmalıdır. Sunucu kapa
 ## v5: masa ve akıcılık
 - Dokulu çuha, ahşap kenar, lamba ışığı ve 5 masa teması.
 - Seçilen oyunun afişi, koz filigranı, yerdeki eli alan kartın vurgusu.
-- Sandalyede kalan kart, alınan el ve o oyundaki puan; oyunu seçende taç.
+- Sandalyede oynanan ceza ve koz sayısı, kalan kart, alınan el ve o oyundaki puan; oyunu seçende taç.
 - Süren oyunda çıkan ceza kartları sol üstte tek sırada; her el toplanınca güncellenir.
 - Puanlar ortada açılıp kapanan pencerede.
 - Ön seçim: sıra gelmeden işaretlenen kart, sıra gelince kurala uyuyorsa atılır. Tekrar tıklamak iptal eder.
